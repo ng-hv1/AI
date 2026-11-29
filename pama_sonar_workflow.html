@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="vi"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMDExMzAzMTEwNDMzNjMyOTc4NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2EyMDE2ZmQxOGU0Y2FjOTdfcGFtYV9zb25hcl93b3JrZmxvdy5odG1sLTUxNyJ9LCJleHAiOjE3OTU5NzIyMjUsImlhdCI6MTc5NTk2ODYyNSwiYWxnIjoiUlMyNTYifQ.Ey2UR6ia6wvU6YRY0WcdU6Vg6cfUcmxkTUasVhpEfpQDNGFuoyIhp0iLsHZtZHhiTe9B3U40qhVCXZI9CWtwoWyJY1tzsihWN45SbWFvqXDG_KkLr9LZm5lBuBtSEiAwggwgRV9o-QXpmSF0np29FwmOns-rwrW_-SC98DEobgffeBSZZ11rnmRyQfWnh2cf5glo3OyIg5SqbICjYdiOam8keKYGfonnXiRC06oeKHsUks4WWNLAaoKVmxWB7T5WjMKG2SXLi3MA6cqTlY8RFw_QItvvJW_ItO0WDv2BiMFFVjuaWVShmb1bSomz5fSiQm9-r3lovxRHpcBcsXq8Qg","c_a2016fd18e4cac97_pama_sonar_workflow.html-517")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiến trúc &amp; Luồng vận hành PAMA &amp; SONAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    /* ==================== CẤU HÌNH MÀU SẮC CHUẨN BÁO CÁO ĐIỀU HÀNH ==================== */
+    :root {
+      --bg-outer: #eef2f6;
+      --slide-bg: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: #e2e8f0;
+
+      /* PAMA - Indigo / Slate Executive */
+      --pama-surface: #f8faff;
+      --pama-border: #6366f1;
+      --pama-accent: #4338ca;
+      --pama-card-border: #dbeafe;
+      --pama-tag-bg: #e0e7ff;
+
+      /* SONAR - Emerald / Teal Executive */
+      --sonar-surface: #f6fdf9;
+      --sonar-border: #10b981;
+      --sonar-accent: #047857;
+      --sonar-card-border: #d1fae5;
+      --sonar-tag-bg: #d1fae5;
+
+      /* PLM / Hội tụ - Rose Executive */
+      --plm-surface: #fff5f7;
+      --plm-border: #f43f5e;
+      --plm-accent: #be123c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      padding: 20px 16px 40px;
+      min-height: 100vh;
+    }
+
+    /* ==================== THANH CÔNG CỤ (ẨN KHI IN / XUẤT ẢNH) ==================== */
+    .toolbar-wrap {
+      max-width: 1060px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-hint {
+      font-size: 12px;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: #1e293b;
+    }
+
+    .btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    /* ==================== KHUNG SLIDE BÁO CÁO (16:9 EXECUTIVE CANVAS) ==================== */
+    .slide-canvas {
+      max-width: 1060px;
+      margin: 0 auto;
+      background: var(--slide-bg);
+      border-radius: 18px;
+      border: 1px solid #dbe2ea;
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12);
+      padding: 26px 30px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Dải nhấn màu trên cùng của Slide */
+    .slide-canvas::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #4338ca 0%, #0ea5e9 50%, #059669 100%);
+    }
+
+    /* ==================== HEADER BÁO CÁO ĐIỀU HÀNH ==================== */
+    .exec-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .exec-eyebrow {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4338ca;
+      background: #eef2ff;
+      padding: 3px 9px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+    }
+
+    .exec-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .exec-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kpi-pill {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 6px 11px;
+      text-align: left;
+    }
+
+    .kpi-pill strong {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .kpi-pill span {
+      display: block;
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    /* ==================== LƯỚI SƠ ĐỒ 2 KHỐI LỚN & RÃNH GIỮA CHỐNG ĐÈ ==================== */
+    .diagram-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 144px; /* Rãnh trống 144px: badge max-width 112px nằm gọn ở giữa, cách mỗi mép khối 16px */
+      align-items: stretch;
+    }
+
+    /* Lớp SVG vẽ mũi tên nối các khối */
+    #arrows-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      overflow: visible;
+    }
+
+    /* Badge 2 dòng nằm gọn tuyệt đối trong rãnh giữa 144px */
+    .gutter-badge {
+      position: absolute;
+      z-index: 20;
+      width: 112px;
+      max-width: 112px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      pointer-events: auto;
+    }
+
+    .gutter-badge.pull {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1.5px solid #10b981;
+    }
+
+    .gutter-badge.push {
+      background: #fff1f2;
+      color: #9f1239;
+      border: 1.5px solid #f43f5e;
+    }
+
+    /* ==================== 2 KHỐI LỚN: PAMA & SONAR ==================== */
+    .system-box {
+      position: relative;
+      z-index: 5;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .system-pama {
+      background: var(--pama-surface);
+      border: 1.5px solid var(--pama-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .system-sonar {
+      background: var(--sonar-surface);
+      border: 1.5px solid var(--sonar-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .system-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .system-name-group {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .system-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .system-pama .system-title { color: #312e81; }
+    .system-sonar .system-title { color: #064e3b; }
+
+    .system-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .system-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .system-pama .system-badge {
+      background: var(--pama-tag-bg);
+      color: #3730a3;
+    }
+
+    .system-sonar .system-badge {
+      background: var(--sonar-tag-bg);
+      color: #065f46;
+    }
+
+    /* ==================== CÁC KHỐI BƯỚC CON BÊN TRONG ==================== */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px 13px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.09);
+    }
+
+    .system-pama .step-card {
+      border: 1px solid var(--pama-card-border);
+    }
+
+    .system-sonar .step-card {
+      border: 1px solid var(--sonar-card-border);
+    }
+
+    /* Bước 9: Đẩy xuống đáy khối PAMA để thẳng hàng ngang tuyệt đối với Bước 8 */
+    .step-card.step-final {
+      margin-top: auto;
+      background: var(--plm-surface);
+      border: 1.5px solid var(--plm-border);
+      box-shadow: 0 4px 12px -3px rgba(244, 63, 94, 0.12);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .system-pama .step-num { background: var(--pama-accent); }
+    .system-sonar .step-num { background: var(--sonar-accent); }
+    .step-final .step-num { background: var(--plm-accent); }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .step-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      padding-left: 28px;
+    }
+
+    /* Đường phân cách giai đoạn hội tụ dữ liệu trong PAMA */
+    .convergence-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6366f1;
+      margin: auto 0 6px;
+      padding-top: 8px;
+    }
+
+    .convergence-divider::before,
+    .convergence-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #c7d2fe;
+    }
+
+    /* Footer nhỏ cuối Slide */
+    .exec-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .legend-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    /* Trạng thái bật sửa nội dung trực tiếp */
+    body.editing [contenteditable="true"] {
+      outline: 1.5px dashed #f59e0b;
+      border-radius: 4px;
+      background-color: #fffbeb;
+    }
+
+    /* Responsive trên màn hình hẹp */
+    @media (max-width: 780px) {
+      .slide-canvas {
+        padding: 18px 16px;
+      }
+      .diagram-grid {
+        grid-template-columns: 1fr;
+        row-gap: 24px;
+      }
+      #arrows-layer,
+      .gutter-badge {
+        display: none;
+      }
+    }
+
+    /* Chế độ In / Xuất PDF chuẩn Slide */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar-wrap {
+        display: none !important;
+      }
+      .slide-canvas {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== THANH TIỆN ÍCH BÁO CÁO ==================== -->
+  <div class="toolbar-wrap">
+    <div class="toolbar-hint">
+      💡 Mẹo: Bấm <b>Xuất ảnh PNG</b> để dán trực tiếp vào PowerPoint / Email báo cáo Giám đốc.
+    </div>
+    <div class="toolbar">
+      <button id="btn-edit" class="btn" onclick="toggleEdit()">✏️ Sửa nội dung</button>
+      <button id="btn-png" class="btn primary" onclick="exportPNG()">🖼️ Xuất ảnh PNG</button>
+      <button class="btn" onclick="window.print()">🖨️ In / Lưu PDF</button>
+      <button class="btn" onclick="downloadHTML()">💾 Lưu file HTML</button>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE KIẾN TRÚC & LUỒNG VẬN HÀNH ==================== -->
+  <div class="slide-canvas" id="slide-capture">
+
+    <!-- Header Báo cáo điều hành -->
+    <header class="exec-header">
+      <div>
+        <span class="exec-eyebrow editable">System Architecture &amp; End-to-End Workflow</span>
+        <h1 class="exec-title editable">KIẾN TRÚC &amp; LUỒNG VẬN HÀNH PHÂN TÍCH HIỆU NĂNG ANDROID</h1>
+        <p class="exec-subtitle editable">Chuẩn hóa quy trình 9 bước khép kín từ Server điều phối (PAMA) đến Máy kỹ sư (SONAR) &amp; PLM</p>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-pill">
+          <strong class="editable">1 Giao diện duy nhất</strong>
+          <span class="editable">Tối ưu thao tác Local (SONAR)</span>
+        </div>
+        <div class="kpi-pill">
+          <strong class="editable">Quản trị tập trung</strong>
+          <span class="editable">Đa nguồn issue &amp; AI (PAMA)</span>
+        </div>
+        <div class="kpi-pill">
+          <strong class="editable">Khép kín 9 bước</strong>
+          <span class="editable">Đồng bộ trực tiếp lên PLM</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Lưới 2 khối lớn PAMA & SONAR -->
+    <main class="diagram-grid" id="diagram">
+
+      <!-- Lớp SVG tự động vẽ mũi tên vuông góc/bo tròn sắc nét -->
+      <svg id="arrows-layer">
+        <defs>
+          <marker id="arrow-pama" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4338ca"></path>
+          </marker>
+          <marker id="arrow-sonar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"></path>
+          </marker>
+          <marker id="arrow-plm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e11d48"></path>
+          </marker>
+        </defs>
+        <g id="arrows-group"><path d="M 174.18322372436523 162.00282287597656 L 174.18322372436523 178.00283813476562" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pama)"></path><path d="M 174.18322372436523 259.48863220214844 L 174.18322372436523 275.48858642578125" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pama)"></path><path d="M 666.548282623291 162.00282287597656 L 666.548282623291 178.00283813476562" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-sonar)"></path><path d="M 666.548282623291 259.48863220214844 L 666.548282623291 275.48858642578125" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-sonar)"></path><path d="M 666.548282623291 356.97438049316406 L 666.548282623291 372.97442626953125" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-sonar)"></path><path d="M 666.548282623291 454.46022033691406 L 666.548282623291 470.460205078125" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-sonar)"></path><path d="M 329.46020126342773 318.23148345947266 L 410.3621997833252 318.23148345947266 Q 420.3621997833252 318.23148345947266 420.3621997833252 308.23148345947266 L 420.3621997833252 133.25992584228516 Q 420.3621997833252 123.25992584228516 430.3621997833252 123.25992584228516 L 507.2641944885254 123.25992584228516" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-sonar)"></path><path d="M 511.2641944885254 509.11930656433105 L 333.46020126342773 509.11930656433105" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-plm)"></path></g>
+      </svg>
+
+      <!-- 2 Badge gọn gàng nằm lọt thỏm trong rãnh giữa 144px (không bao giờ chạm khối) -->
+      <div id="badge-pull" class="gutter-badge pull editable" style="left: 420.362px; top: 220.746px;">Đồng bộ Code,<br>APK &amp; Report →</div>
+      <div id="badge-push" class="gutter-badge push editable" style="left: 420.362px; top: 485.119px;">← Upload Kết quả<br>&amp; Trace</div>
+
+      <!-- ===================================================================== -->
+      <!-- KHỐI 1: PAMA (SERVER PLATFORM)                                        -->
+      <!-- ===================================================================== -->
+      <section class="system-box system-pama" id="box-pama">
+        <div class="system-header">
+          <div class="system-name-group">
+            <span class="system-title editable">PAMA</span>
+            <span class="system-sub editable">• Performance Analysis Management</span>
+          </div>
+          <span class="system-badge editable">Server Platform</span>
+        </div>
+
+        <div class="steps-list">
+          <!-- Bước 1 -->
+          <div class="step-card" id="step-1">
+            <div class="step-head">
+              <span class="step-num">1</span>
+              <span class="step-title editable">Thiết lập dự án &amp; Giao việc</span>
+            </div>
+            <div class="step-desc editable">
+              Cấu hình Package, Commit ID, Device, AP version; Assign issue cho Member.
+            </div>
+          </div>
+
+          <!-- Bước 2 -->
+          <div class="step-card" id="step-2">
+            <div class="step-head">
+              <span class="step-num">2</span>
+              <span class="step-title editable">Build APK tự động trên Server</span>
+            </div>
+            <div class="step-desc editable">
+              Biên dịch 2 chế độ: <b>Build Inject</b> (đo giật lag) &amp; <b>Build No-Inject</b> (đối chứng).
+            </div>
+          </div>
+
+          <!-- Bước 3 -->
+          <div class="step-card" id="step-3">
+            <div class="step-head">
+              <span class="step-num">3</span>
+              <span class="step-title editable">Quét Static Analysis tự động</span>
+            </div>
+            <div class="step-desc editable">
+              Chạy <b>Storage Leak Checker</b> &amp; <b>Performance Checker</b>, xuất báo cáo tĩnh.
+            </div>
+          </div>
+
+          <!-- Đường phân cách giai đoạn tiếp nhận kết quả -->
+          <div class="convergence-divider editable">Hội tụ dữ liệu &amp; Quản trị tập trung</div>
+
+          <!-- Bước 9 (Căn thẳng đáy với Bước 8) -->
+          <div class="step-card step-final" id="step-9">
+            <div class="step-head">
+              <span class="step-num">9</span>
+              <span class="step-title editable">Quản lý tập trung &amp; Raise PLM</span>
+            </div>
+            <div class="step-desc editable">
+              Lưu kho issue chuẩn hóa, Verify AI (Testsuite/Static), theo dõi KPI &amp; đẩy ticket lên <b>PLM</b>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- KHỐI 2: SONAR (LOCAL TOOL - MÁY KỸ SƯ)                                -->
+      <!-- ===================================================================== -->
+      <section class="system-box system-sonar" id="box-sonar">
+        <div class="system-header">
+          <div class="system-name-group">
+            <span class="system-title editable">SONAR</span>
+            <span class="system-sub editable">• All-in-One Engineering Workbench</span>
+          </div>
+          <span class="system-badge editable">Local Tool</span>
+        </div>
+
+        <div class="steps-list">
+          <!-- Bước 4 -->
+          <div class="step-card" id="step-4">
+            <div class="step-head">
+              <span class="step-num">4</span>
+              <span class="step-title editable">Nhận việc &amp; Đồng bộ tài nguyên</span>
+            </div>
+            <div class="step-desc editable">
+              Nhận issue được giao; kéo Source code, APK và Static Report về máy.
+            </div>
+          </div>
+
+          <!-- Bước 5 -->
+          <div class="step-card" id="step-5">
+            <div class="step-head">
+              <span class="step-num">5</span>
+              <span class="step-title editable">Thu thập Trace trên thiết bị</span>
+            </div>
+            <div class="step-desc editable">
+              Cài APK qua ADB, chạy kịch bản manual testcase và ghi nhận trace.
+            </div>
+          </div>
+
+          <!-- Bước 6 -->
+          <div class="step-card" id="step-6">
+            <div class="step-head">
+              <span class="step-num">6</span>
+              <span class="step-title editable">Phân tích Trace &amp; Tối ưu</span>
+            </div>
+            <div class="step-desc editable">
+              Đọc trace tìm điểm nghẽn, chat với AI và chỉnh sửa code bản vá.
+            </div>
+          </div>
+
+          <!-- Bước 7 -->
+          <div class="step-card" id="step-7">
+            <div class="step-head">
+              <span class="step-num">7</span>
+              <span class="step-title editable">Sinh Report &amp; Video so sánh</span>
+            </div>
+            <div class="step-desc editable">
+              Chú thích ảnh (Canvas Studio), ghép Video Before/After, xuất Word (.docx).
+            </div>
+          </div>
+
+          <!-- Bước 8 (Căn thẳng đáy với Bước 9) -->
+          <div class="step-card" id="step-8">
+            <div class="step-head">
+              <span class="step-num">8</span>
+              <span class="step-title editable">Upload trọn gói lên Server</span>
+            </div>
+            <div class="step-desc editable">
+              Đồng bộ Metadata, file Word, Trace và Video so sánh về PAMA.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer chú thích ký hiệu -->
+    <footer class="exec-footer">
+      <div class="legend-group">
+        <span class="legend-item">
+          <span class="legend-dot" style="background:#4338ca;"></span>
+          <span class="editable">PAMA: Điều phối, Build/Scan tự động, Verify AI &amp; KPI</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot" style="background:#059669;"></span>
+          <span class="editable">SONAR: Phân tích Manual 1-cửa tại máy kỹ sư</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot" style="background:#e11d48;"></span>
+          <span class="editable">PLM: Hệ thống quản lý lỗi đầu ra chính thức</span>
+        </span>
+      </div>
+      <div class="editable">Android Performance Engineering Ecosystem</div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== SCRIPT VẼ MŨI TÊN & XUẤT FILE ==================== -->
+  <script>
+    /**
+     * Tự động tính toán tọa độ chính xác của các khối bước và vẽ mũi tên SVG vuông góc/bo tròn.
+     * Đảm bảo các nhãn nằm lọt thỏm ở tâm rãnh 144px giữa PAMA và SONAR, không bao giờ đè lên thẻ.
+     */
+    function drawArrows() {
+      const diagram = document.getElementById('diagram');
+      const group = document.getElementById('arrows-group');
+      if (!diagram || !group) return;
+
+      const rootRect = diagram.getBoundingClientRect();
+      if (rootRect.width === 0) return;
+      group.innerHTML = '';
+
+      const rectOf = (id) => {
+        const el = document.getElementById(id);
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - rootRect.left,
+          right: r.right - rootRect.left,
+          top: r.top - rootRect.top,
+          bottom: r.bottom - rootRect.top,
+          cx: (r.left + r.right) / 2 - rootRect.left,
+          cy: (r.top + r.bottom) / 2 - rootRect.top
+        };
+      };
+
+      const addPath = (d, color, markerId) => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        path.setAttribute('marker-end', `url(#${markerId})`);
+        group.appendChild(path);
+      };
+
+      const s1 = rectOf('step-1');
+      const s2 = rectOf('step-2');
+      const s3 = rectOf('step-3');
+      const s4 = rectOf('step-4');
+      const s5 = rectOf('step-5');
+      const s6 = rectOf('step-6');
+      const s7 = rectOf('step-7');
+      const s8 = rectOf('step-8');
+      const s9 = rectOf('step-9');
+      const boxPama = rectOf('box-pama');
+      const boxSonar = rectOf('box-sonar');
+
+      // Tâm ngang của rãnh trống 144px giữa PAMA và SONAR
+      const gutterX = (boxPama.right + boxSonar.left) / 2;
+
+      // 1. Mũi tên dọc nội bộ PAMA (1 -> 2 -> 3)
+      addPath(`M ${s1.cx} ${s1.bottom} L ${s2.cx} ${s2.top - 4}`, '#4338ca', 'arrow-pama');
+      addPath(`M ${s2.cx} ${s2.bottom} L ${s3.cx} ${s3.top - 4}`, '#4338ca', 'arrow-pama');
+
+      // 2. Mũi tên dọc nội bộ SONAR (4 -> 5 -> 6 -> 7 -> 8)
+      addPath(`M ${s4.cx} ${s4.bottom} L ${s5.cx} ${s5.top - 4}`, '#059669', 'arrow-sonar');
+      addPath(`M ${s5.cx} ${s5.bottom} L ${s6.cx} ${s6.top - 4}`, '#059669', 'arrow-sonar');
+      addPath(`M ${s6.cx} ${s6.bottom} L ${s7.cx} ${s7.top - 4}`, '#059669', 'arrow-sonar');
+      addPath(`M ${s7.cx} ${s7.bottom} L ${s8.cx} ${s8.top - 4}`, '#059669', 'arrow-sonar');
+
+      // 3. Mũi tên chuyển tiếp PAMA (Bước 3) -> SONAR (Bước 4) đi qua tâm rãnh giữa
+      const r = 10; // Bán kính bo góc mượt
+      const y3 = s3.cy;
+      const y4 = s4.cy;
+      const pullPath = [
+        `M ${s3.right} ${y3}`,
+        `L ${gutterX - r} ${y3}`,
+        `Q ${gutterX} ${y3} ${gutterX} ${y3 - r}`,
+        `L ${gutterX} ${y4 + r}`,
+        `Q ${gutterX} ${y4} ${gutterX + r} ${y4}`,
+        `L ${s4.left - 4} ${y4}`
+      ].join(' ');
+      addPath(pullPath, '#059669', 'arrow-sonar');
+
+      // Đặt badge pull ngay chính giữa đoạn thẳng đứng trong rãnh 144px
+      const badgePull = document.getElementById('badge-pull');
+      badgePull.style.left = `${gutterX}px`;
+      badgePull.style.top = `${(y3 + y4) / 2}px`;
+
+      // 4. Mũi tên hồi quy SONAR (Bước 8) -> PAMA (Bước 9) thẳng hàng ngang tuyệt đối
+      const yReturn = (s8.cy + s9.cy) / 2;
+      const pushPath = `M ${s8.left} ${yReturn} L ${s9.right + 4} ${yReturn}`;
+      addPath(pushPath, '#e11d48', 'arrow-plm');
+
+      // Đặt badge push ngay phía trên đường mũi tên ngang trong rãnh giữa
+      const badgePush = document.getElementById('badge-push');
+      badgePush.style.left = `${gutterX}px`;
+      badgePush.style.top = `${yReturn - 24}px`;
+    }
+
+    /**
+     * Bật/tắt chế độ sửa chữ trực tiếp trên slide
+     */
+    let isEditing = false;
+    function toggleEdit() {
+      isEditing = !isEditing;
+      document.body.classList.toggle('editing', isEditing);
+      const btn = document.getElementById('btn-edit');
+      btn.classList.toggle('active', isEditing);
+      btn.textContent = isEditing ? '✅ Hoàn tất sửa' : '✏️ Sửa nội dung';
+
+      document.querySelectorAll('.editable').forEach(el => {
+        el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+      });
+
+      drawArrows();
+    }
+
+    /**
+     * Xuất ảnh PNG độ phân giải cao (2x Retina) để dán thẳng vào Slide báo cáo
+     */
+    async function exportPNG() {
+      if (isEditing) toggleEdit();
+      const btn = document.getElementById('btn-png');
+      const originalText = btn.textContent;
+      btn.textContent = '⏳ Đang xuất ảnh...';
+      btn.disabled = true;
+
+      try {
+        drawArrows();
+        const target = document.getElementById('slide-capture');
+        const canvas = await html2canvas(target, {
+          scale: 2.5,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false
+        });
+        const link = document.createElement('a');
+        link.download = 'PAMA_SONAR_Workflow_Executive.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        console.error('Lỗi xuất ảnh:', err);
+      } finally {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    /**
+     * Tải xuống file HTML độc lập đã lưu các chỉnh sửa
+     */
+    function downloadHTML() {
+      if (isEditing) toggleEdit();
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pama_sonar_workflow.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Lắng nghe mọi thay đổi kích thước/nội dung để mũi tên và nhãn luôn chuẩn xác
+    window.addEventListener('load', () => {
+      drawArrows();
+      setTimeout(drawArrows, 150);
+    });
+    window.addEventListener('resize', drawArrows);
+    document.getElementById('diagram').addEventListener('input', drawArrows);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(drawArrows);
+      ro.observe(document.getElementById('diagram'));
+    }
+  </script>
+
+</body></html>
